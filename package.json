@@ -1,0 +1,121 @@
+{
+  "name": "keil2clangd",
+  "displayName": "Keil2Clangd",
+  "description": "One-command Keil MDK to clangd setup with VS Code completion defaults.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Programming Languages"],
+  "activationEvents": [
+    "onView:insightNavigator.symbol",
+    "onView:insightNavigator.callers",
+    "onView:insightNavigator.dependencies",
+    "onCommand:insightNavigator.refresh",
+    "onCommand:insightNavigator.openGraph"
+  ],
+  "main": "./src/extension.js",
+  "bin": {
+    "k2cd": "./tools/keil-clangd.js",
+    "keil-clangd": "./tools/keil-clangd.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "insightNavigator.refresh",
+        "title": "Insight Navigator: Refresh"
+      },
+      {
+        "command": "insightNavigator.openGraph",
+        "title": "Insight Navigator: Open Dependency Map"
+      },
+      { "command": "insightNavigator.pin", "title": "Insight Navigator: Pin Current Symbol" },
+      { "command": "insightNavigator.unpin", "title": "Insight Navigator: Follow Cursor" },
+      {
+        "command": "insightNavigator.goTo",
+        "title": "Insight Navigator: Go to Source"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "insightNavigator",
+          "title": "Insight Navigator",
+          "icon": "media/insight.svg"
+        }
+      ]
+    },
+    "views": {
+      "insightNavigator": [
+        {
+          "id": "insightNavigator.symbol",
+          "name": "Current Symbol & Outline"
+        },
+        {
+          "id": "insightNavigator.callers",
+          "name": "Incoming Call Chain"
+        },
+        {
+          "id": "insightNavigator.dependencies",
+          "name": "Dependencies"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "insightNavigator.refresh",
+          "when": "view =~ /insightNavigator\\./",
+          "group": "navigation"
+        },
+        {
+          "command": "insightNavigator.openGraph",
+          "when": "view == insightNavigator.dependencies",
+          "group": "navigation"
+        },
+        {
+          "command": "insightNavigator.pin",
+          "when": "view =~ /insightNavigator\\./",
+          "group": "navigation"
+        },
+        {
+          "command": "insightNavigator.unpin",
+          "when": "view =~ /insightNavigator\\./",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Insight Navigator",
+      "properties": {
+        "insightNavigator.followDelay": {
+          "type": "number",
+          "default": 180,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Milliseconds to wait before refreshing after cursor movement."
+        },
+        "insightNavigator.maxCallDepth": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Maximum depth available in expandable call chains."
+        },
+        "insightNavigator.includeLocalVariables": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show local variables in the dependency outline."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check src/extension.js",
+    "check:keil": "node --check tools/keil-clangd.js",
+    "keil-clangd": "node tools/keil-clangd.js",
+    "package": "npx @vscode/vsce package"
+  }
+}
