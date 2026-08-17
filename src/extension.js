@@ -1,6 +1,8 @@
 'use strict';
 
 const vscode = require('vscode');
+const { importStm32CubeProject } = require('./stm32cube-importer');
+const { createMakefileProjectSupport } = require('./makefile-project');
 
 const SUPPORTED = new Set(['c', 'cpp', 'cuda-cpp', 'objective-c', 'objective-cpp', 'python']);
 const SYMBOL_KIND = Object.fromEntries(
@@ -503,6 +505,7 @@ function sectionHtml(section) {
 }
 
 function activate(context) {
+  context.subscriptions.push(createMakefileProjectSupport(vscode, context));
   const model = new NavigationModel();
   const graph = new DependencyPanel(model, context);
   const providers = ['symbol', 'callers', 'dependencies'].map(section => new NavProvider(model, section));
@@ -540,6 +543,41 @@ function activate(context) {
     vscode.commands.registerCommand('insightNavigator.unpin', () => { model.pinned = false; refresh(true); }),
     vscode.commands.registerCommand('insightNavigator.goTo', goToLocation),
     vscode.commands.registerCommand('insightNavigator.openGraph', () => graph.show())
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('keil2clangd.importStm32CubeProject', async () => {
+      const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+      const selected = await vscode.window.showOpenDialog({
+        canSelectFiles: false,
+        canSelectFolders: true,
+        canSelectMany: false,
+        defaultUri: workspaceRoot ? vscode.Uri.file(workspaceRoot) : undefined,
+        openLabel: '导入 STM32CubeIDE 工程',
+        title: '选择 STM32CubeIDE 工程目录'
+      });
+      if (!selected?.[0]) return;
+
+      await vscode.window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: '正在导入 STM32CubeIDE 工程…'
+      }, async () => {
+        try {
+          const result = importStm32CubeProject(selected[0].fsPath);
+          const message = `导入完成：${result.projects.length} 个子工程，${result.sourceFiles} 个源文件，${result.includePaths.length} 个头文件目录。`;
+          const action = await vscode.window.showInformationMessage(message, '安装 clangd', '打开工程');
+          if (action === '安装 clangd') {
+            await vscode.commands.executeCommand('workbench.extensions.installExtension', 'llvm-vs-code-extensions.vscode-clangd');
+            vscode.window.showInformationMessage('clangd 已请求安装。安装完成后请执行“clangd: Restart language server”。');
+          } else if (action === '打开工程') {
+            await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(selected[0].fsPath), false);
+          }
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          vscode.window.showErrorMessage(`STM32CubeIDE 工程导入失败：${detail}`);
+        }
+      });
+    })
   );
   refresh(true);
 }

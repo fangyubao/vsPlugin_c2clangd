@@ -2,3 +2,9 @@
 .vscode/**
 test/**
 *.vsix
+board-mcp/**
+output/**
+build_resume_docx.py
+full_black_resume.py
+preserve_full_resume.py
+resume_rebuild.py

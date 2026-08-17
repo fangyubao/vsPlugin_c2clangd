@@ -2,6 +2,28 @@
 
 One-command Keil MDK to clangd setup for VS Code. It does not use an LLM, upload source code, or start its own custom language server.
 
+## Makefile 工程支持
+
+打开包含 `Makefile` 的 C/C++ 工程后，扩展会自动解析 Makefile 中的 `CC/CXX`、`CPPFLAGS/CFLAGS/CXXFLAGS`、`-I`、`-D`、源文件、构建目标和 ELF 输出路径，并生成或合并：
+
+默认情况下不需要运行命令：扩展在工作区打开或 Makefile 保存后自动执行配置；命令面板中的配置命令只是手动刷新入口。
+
+- `compile_commands.json`：给 clangd 和 C/C++ IntelliSense 使用；
+- `.clangd`：启用编译数据库、后台索引和诊断；
+- `.vscode/c_cpp_properties.json`、`settings.json`：补全和头文件搜索路径；
+- `.vscode/tasks.json`：`Makefile: Build/Clean/Run`；
+- `.vscode/launch.json`：`Makefile: Debug` 调试配置；
+- `.vscode/makefile-project.json`：本次解析结果清单。
+
+可在命令面板执行：
+
+- `Keil2Clangd: 根据 Makefile 配置 C/C++ 工程`；
+- `Keil2Clangd: 重新解析 Makefile`；
+- `Keil2Clangd: Makefile 构建 / 清理 / 运行 / 调试`；
+- `Keil2Clangd: 检查当前 C/C++ 文件`。
+
+扩展还会为 `#include` 提供 Makefile 包含目录中的头文件补全，并在保存时调用编译器进行 `-fsyntax-only` 检查。启动 Makefile 工程后，如果缺少 `ms-vscode.cpptools`，插件会在 VS Code 内弹窗并提供“一键安装 C/C++ 扩展”；该扩展负责 C/C++ IntelliSense、诊断和 `cppdbg` 调试。`clangd`（`llvm-vs-code-extensions.vscode-clangd`）是可选的高级语义补全方案。对于补全和报错，插件只检测 Makefile 中实际使用的编译器；Make、GDB、OpenOCD、J-Link 等构建或硬件调试工具不属于本功能的必需依赖。
+
 ## k2cd: Keil to clangd
 
 `k2cd` configures a Keil MDK project for clangd and VS Code completion. It is designed as a one-command beginner setup:
@@ -66,6 +88,21 @@ This repository also contains a lightweight, deterministic Source Insight-style 
 - Pin/follow commands are available from the Command Palette and view title buttons.
 
 For the best results, install and configure a language extension that implements document symbols and call hierarchy, such as clangd/Microsoft C/C++ for C and C++, or Pylance/Pyright for Python. The extension includes a lightweight text-analysis fallback for dependency categories.
+
+## STM32CubeIDE project importer
+
+The command **Keil2Clangd: 一键导入 STM32CubeIDE 工程** supports the layered STM32N6 project layout used by projects that contain a top-level `STM32CubeIDE` folder with `Appli` and `FSBL` subprojects.
+
+It reads each child `.project` and `.cproject`, resolves Eclipse linked resources such as `PARENT-n-PROJECT_LOC`, collects include directories and preprocessor defines, and writes these workspace files:
+
+- `compile_commands.json` for clangd and Microsoft C/C++ IntelliSense;
+- `.clangd` for clangd background indexing;
+- `.vscode/c_cpp_properties.json` with an `STM32CubeIDE Import` configuration;
+- `.stm32cubeide-import.json` as a reproducible import manifest.
+
+The importer is for source navigation, completion, diagnostics, and symbol lookup. It does not replace the CubeIDE build/debug pipeline or generate a CMake build system. Existing files are backed up once as `.bak` before being updated.
+
+To use it, install this extension, open the command palette, run the import command, and choose the outer project directory containing the `.ioc` file. For the example project, choose the directory containing `991_AI_People_Detection.ioc`, not the `STM32CubeIDE` subfolder.
 
 ## Run locally
 
