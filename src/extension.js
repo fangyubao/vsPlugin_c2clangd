@@ -546,7 +546,7 @@ function activate(context) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('keil2clangd.importStm32CubeProject', async () => {
+    vscode.commands.registerCommand('c2clangd.importStm32CubeProject', async () => {
       const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
       const selected = await vscode.window.showOpenDialog({
         canSelectFiles: false,
