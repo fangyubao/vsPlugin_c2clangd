@@ -266,7 +266,7 @@ function writeGeneratedFiles(root, generated, options = {}) {
   safeWrite(compileCommandsPath, JSON.stringify(generated.compileCommands, null, 2) + '\n', options);
   safeWrite(clangdPath, clangdText(), options);
   safeWrite(manifestPath, JSON.stringify({
-    generator: 'Keil2Clangd STM32CubeIDE importer',
+    generator: 'C2Clangd STM32CubeIDE importer',
     sourceRoot: generated.root,
     eclipseRoot: generated.eclipseRoot,
     ioc: generated.ioc,

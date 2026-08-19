@@ -1,10 +1,14 @@
 {
-  "name": "keil2clangd",
-  "displayName": "Keil2Clangd",
+  "name": "c2clangd",
+  "displayName": "C2Clangd",
   "description": "Configure Keil, STM32CubeIDE, and Makefile C/C++ projects for VS Code completion, diagnostics, build, and debug.",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "publisher": "local",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fangyubao/vsPlugin_c2clangd.git"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -15,14 +19,15 @@
     "onView:insightNavigator.dependencies",
     "onCommand:insightNavigator.refresh",
     "onCommand:insightNavigator.openGraph",
-    "onCommand:keil2clangd.importStm32CubeProject",
-    "onCommand:keil2clangd.configureMakefileProject",
-    "onCommand:keil2clangd.refreshMakefileProject",
-    "onCommand:keil2clangd.buildMakefileProject",
-    "onCommand:keil2clangd.cleanMakefileProject",
-    "onCommand:keil2clangd.runMakefileProject",
-    "onCommand:keil2clangd.debugMakefileProject",
-    "onCommand:keil2clangd.checkMakefileFile",
+    "onCommand:c2clangd.importStm32CubeProject",
+    "onCommand:c2clangd.configureMakefileProject",
+    "onCommand:c2clangd.installDependencies",
+    "onCommand:c2clangd.refreshMakefileProject",
+    "onCommand:c2clangd.buildMakefileProject",
+    "onCommand:c2clangd.cleanMakefileProject",
+    "onCommand:c2clangd.runMakefileProject",
+    "onCommand:c2clangd.debugMakefileProject",
+    "onCommand:c2clangd.checkMakefileFile",
     "onStartupFinished",
     "workspaceContains:Makefile",
     "workspaceContains:makefile",
@@ -33,6 +38,8 @@
   ],
   "main": "./src/extension.js",
   "bin": {
+    "c2cd": "./tools/keil-clangd.js",
+    "c2clangd": "./tools/keil-clangd.js",
     "k2cd": "./tools/keil-clangd.js",
     "keil-clangd": "./tools/keil-clangd.js"
   },
@@ -47,36 +54,40 @@
         "title": "Insight Navigator: Open Dependency Map"
       },
       {
-        "command": "keil2clangd.importStm32CubeProject",
-        "title": "Keil2Clangd: 一键导入 STM32CubeIDE 工程"
+        "command": "c2clangd.importStm32CubeProject",
+        "title": "C2Clangd: 一键导入 STM32CubeIDE 工程"
       },
       {
-        "command": "keil2clangd.configureMakefileProject",
-        "title": "Keil2Clangd: 根据 Makefile 配置 C/C++ 工程"
+        "command": "c2clangd.configureMakefileProject",
+        "title": "C2Clangd: 根据 Makefile 配置 C/C++ 工程"
       },
       {
-        "command": "keil2clangd.refreshMakefileProject",
-        "title": "Keil2Clangd: 重新解析 Makefile"
+        "command": "c2clangd.installDependencies",
+        "title": "C2Clangd: 检查并安装依赖"
       },
       {
-        "command": "keil2clangd.buildMakefileProject",
-        "title": "Keil2Clangd: Makefile 构建"
+        "command": "c2clangd.refreshMakefileProject",
+        "title": "C2Clangd: 重新解析 Makefile"
       },
       {
-        "command": "keil2clangd.cleanMakefileProject",
-        "title": "Keil2Clangd: Makefile 清理"
+        "command": "c2clangd.buildMakefileProject",
+        "title": "C2Clangd: Makefile 构建"
       },
       {
-        "command": "keil2clangd.runMakefileProject",
-        "title": "Keil2Clangd: Makefile 运行"
+        "command": "c2clangd.cleanMakefileProject",
+        "title": "C2Clangd: Makefile 清理"
       },
       {
-        "command": "keil2clangd.debugMakefileProject",
-        "title": "Keil2Clangd: Makefile 调试"
+        "command": "c2clangd.runMakefileProject",
+        "title": "C2Clangd: Makefile 运行"
       },
       {
-        "command": "keil2clangd.checkMakefileFile",
-        "title": "Keil2Clangd: 检查当前 C/C++ 文件"
+        "command": "c2clangd.debugMakefileProject",
+        "title": "C2Clangd: Makefile 调试"
+      },
+      {
+        "command": "c2clangd.checkMakefileFile",
+        "title": "C2Clangd: 检查当前 C/C++ 文件"
       },
       { "command": "insightNavigator.pin", "title": "Insight Navigator: Pin Current Symbol" },
       { "command": "insightNavigator.unpin", "title": "Insight Navigator: Follow Cursor" },
@@ -135,7 +146,7 @@
       ],
       "commandPalette": [
         {
-          "command": "keil2clangd.importStm32CubeProject",
+          "command": "c2clangd.importStm32CubeProject",
           "when": "true"
         }
       ]
